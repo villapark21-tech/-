@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>足つぼ問診票</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F6F4EF;
+    --card: #FFFFFF;
+    --moss: #4F7A6F;
+    --moss-dark: #35564D;
+    --mist: #DCEAE4;
+    --clay: #C97B63;
+    --ink: #33413C;
+    --ink-soft: #6B7A74;
+    --line: #E3E0D6;
+    --radius: 16px;
+  }
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 18% 8%, rgba(79,122,111,0.06) 0, transparent 45%),
+      radial-gradient(circle at 85% 92%, rgba(201,123,99,0.07) 0, transparent 40%);
+    color: var(--ink);
+    font-family: "Noto Sans JP", sans-serif;
+    line-height: 1.7;
+    padding: 32px 16px 80px;
+  }
+  .wrap{ max-width: 720px; margin: 0 auto; }
+
+  /* Header */
+  .hero{
+    text-align:center;
+    padding: 8px 0 28px;
+    position: relative;
+  }
+  .prints{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    margin-bottom:10px;
+    opacity:0.55;
+  }
+  .prints span{ font-size:15px; transform: rotate(var(--r,0deg)); display:inline-block; }
+  .prints span:nth-child(2){ transform: translateY(6px) rotate(8deg); }
+  .prints span:nth-child(3){ transform: rotate(-6deg); }
+  .prints span:nth-child(4){ transform: translateY(6px) rotate(4deg); }
+  h1{
+    font-family: "Zen Maru Gothic", sans-serif;
+    font-weight:700;
+    font-size: 30px;
+    color: var(--moss-dark);
+    margin: 0 0 8px;
+    letter-spacing: .04em;
+  }
+  .hero p{
+    margin:2px 0;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+  }
+
+  /* Card / sections */
+  .card{
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 26px 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 2px rgba(53,86,77,0.04), 0 8px 24px -16px rgba(53,86,77,0.15);
+    border: 1px solid var(--line);
+  }
+  .sec-title{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-weight:500;
+    font-size: 16px;
+    color: var(--moss-dark);
+    margin: 0 0 18px;
+  }
+  .sec-title::before{
+    content:"";
+    width:9px; height:9px;
+    border-radius:50%;
+    background: var(--clay);
+    flex-shrink:0;
+  }
+
+  .row{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+  .field{ flex:1 1 200px; min-width:0; }
+  .field.full{ flex-basis:100%; }
+  label{
+    display:block;
+    font-size:12.5px;
+    color: var(--ink-soft);
+    margin-bottom:6px;
+    font-weight:500;
+  }
+  label .req{ color: var(--clay); margin-left:3px; }
+  input[type=text], input[type=date], input[type=number], input[type=tel], select, textarea{
+    width:100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #FCFBF8;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  textarea{ resize: vertical; min-height: 64px; }
+  input:focus, select:focus, textarea:focus{
+    outline:none;
+    border-color: var(--moss);
+    box-shadow: 0 0 0 3px rgba(79,122,111,0.13);
+  }
+
+  /* radio / checkbox groups */
+  .choice-group{ display:flex; flex-wrap:wrap; gap:8px; }
+  .choice{
+    position:relative;
+  }
+  .choice input{ position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
+  .choice span{
+    display:inline-flex; align-items:center; gap:6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #FCFBF8;
+    font-size: 13.5px;
+    color: var(--ink);
+    cursor:pointer;
+    transition: all .15s;
+  }
+  .choice input:checked + span{
+    background: var(--moss);
+    border-color: var(--moss);
+    color: #fff;
+  }
+  .choice input:focus-visible + span{
+    box-shadow: 0 0 0 3px rgba(79,122,111,0.25);
+  }
+
+  /* family table */
+  .fam-table{ width:100%; border-collapse:collapse; }
+  .fam-table th{
+    font-size:11.5px; color: var(--ink-soft); font-weight:500;
+    text-align:left; padding: 0 6px 8px; border-bottom:1px solid var(--line);
+  }
+  .fam-table td{ padding: 6px 6px; vertical-align:middle; }
+  .fam-table input, .fam-table select{ padding: 8px 9px; font-size:13.5px; }
+  .fam-row-num{ font-size:12px; color: var(--moss); font-weight:700; width:20px; }
+  .add-row-btn{
+    margin-top:10px;
+    background:none; border:1px dashed var(--moss); color: var(--moss-dark);
+    border-radius:10px; padding:8px 14px; font-size:13px; cursor:pointer;
+    font-family:inherit;
+  }
+  .add-row-btn:hover{ background: var(--mist); }
+
+  .hint{ font-size:11.5px; color:#98A39D; margin-top:6px; }
+
+  /* footer note + submit */
+  .notice{
+    font-size:12px; color: var(--ink-soft);
+    background: var(--mist);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .notice p{ margin: 3px 0; }
+
+  .submit-btn{
+    width:100%;
+    padding: 15px;
+    border:none;
+    border-radius: 999px;
+    background: var(--moss-dark);
+    color:#fff;
+    font-family:"Zen Maru Gothic", sans-serif;
+    font-size: 16px;
+    font-weight:700;
+    letter-spacing:.05em;
+    cursor:pointer;
+    transition: background .15s, transform .1s;
+  }
+  .submit-btn:hover{ background: var(--moss); }
+  .submit-btn:active{ transform: scale(0.99); }
+  .submit-btn:disabled{ background:#B9C4BE; cursor:default; }
+
+  .error-msg{ color:#B3543F; font-size:12px; margin-top:6px; display:none; }
+
+  /* success screen */
+  #successScreen{
+    display:none;
+    text-align:center;
+    padding: 60px 24px;
+  }
+  #successScreen .mark{ font-size:40px; margin-bottom:14px; }
+  #successScreen h2{
+    font-family:"Zen Maru Gothic", sans-serif;
+    color: var(--moss-dark); font-size:22px; margin-bottom:10px;
+  }
+  #successScreen p{ color: var(--ink-soft); font-size:14px; }
+
+  @media (prefers-reduced-motion: no-preference){
+    .card{ animation: rise .5s ease both; }
+  }
+  @keyframes rise{ from{ opacity:0; transform: translateY(8px);} to{ opacity:1; transform:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="prints"><span>🦶</span><span>🦶</span><span>🦶</span><span>🦶</span></div>
+    <h1>足つぼ問診票</h1>
+    <p>施術前に、あなたの体の状態を教えてください</p>
+    <p>無理のない範囲でご記入ください</p>
+  </div>
+
+  <form id="mondaiForm">
+
+    <div class="card">
+      <div class="sec-title">基本情報</div>
+      <div class="row">
+        <div class="field"><label>ご記入日</label><input type="date" name="entryDate"></div>
+        <div class="field"><label>受付番号</label><input type="text" name="receptionNo" placeholder="任意"></div>
+      </div>
+      <div class="row">
+        <div class="field full"><label>お名前<span class="req">必須</span></label><input type="text" name="name" required></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>生年月日</label><input type="date" name="birthday"></div>
+        <div class="field"><label>年齢</label><input type="number" name="age" min="0" max="120"></div>
+      </div>
+      <div class="row">
+        <div class="field full">
+          <label>性別</label>
+          <div class="choice-group">
+            <label class="choice"><input type="radio" name="gender" value="男性"><span>男性</span></label>
+            <label class="choice"><input type="radio" name="gender" value="女性"><span>女性</span></label>
+            <label class="choice"><input type="radio" name="gender" value="その他"><span>その他</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field full"><label>お仕事（内容・立ち仕事orデスクワークなど）</label><textarea name="work"></textarea></div>
+      </div>
+      <div class="row">
+        <div class="field full"><label>ご連絡先（※必要時）</label><input type="tel" name="contact" placeholder="電話番号 または メールアドレス"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">既往歴</div>
+      <div class="row">
+        <div class="field full"><label>既往歴（治療中の病気や使用している薬、過去に診断された病気）</label><textarea name="medicalHistory"></textarea></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>アレルギー（食べ物やオイル・クリームなど）</label><input type="text" name="allergy"></div>
+        <div class="field"><label>妊娠・生理周期（該当する方のみ）</label><input type="text" name="pregnancy"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">ご家族構成</div>
+      <table class="fam-table">
+        <thead><tr><th></th><th>続柄</th><th>性別</th><th>年齢</th></tr></thead>
+        <tbody id="famBody"></tbody>
+      </table>
+      <button type="button" class="add-row-btn" id="addFamRow">＋ 行を追加</button>
+      <p class="hint">例：父・母・配偶者・子 など（未記入の行は無視されます）</p>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">気になっている症状（今、特に気になること）</div>
+      <div class="choice-group">
+        <label class="choice"><input type="checkbox" name="symptom" value="肩こり"><span>肩こり</span></label>
+        <label class="choice"><input type="checkbox" name="symptom" value="腰痛"><span>腰痛</span></label>
+        <label class="choice"><input type="checkbox" name="symptom" value="頭痛"><span>頭痛</span></label>
+        <label class="choice"><input type="checkbox" name="symptom" value="眼精疲労"><span>眼精疲労</span></label>
+        <label class="choice"><input type="checkbox" name="symptom" value="冷え性"><span>冷え性</span></label>
+        <label class="choice"><input type="checkbox" name="symptom" value="むくみ"><span>むくみ</span></label>
+        <label class="choice"><input type="checkbox" name="symptom" value="便秘"><span>便秘</span></label>
+        <label class="choice"><input type="checkbox" name="symptom" value="不眠"><span>不眠</span></label>
+        <label class="choice"><input type="checkbox" name="symptom" value="だるさ"><span>だるさ</span></label>
+      </div>
+      <div class="row" style="margin-top:16px;">
+        <div class="field full"><label>その他（自由記載）</label><textarea name="symptomOther"></textarea></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">食事・生活について</div>
+      <div class="row">
+        <div class="field">
+          <label>食事回数（1日）</label>
+          <select name="mealCount">
+            <option value="">選択してください</option>
+            <option>1回</option><option>2回</option><option>3回</option><option>不規則</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>食欲</label>
+          <select name="appetite">
+            <option value="">選択してください</option>
+            <option>旺盛</option><option>普通</option><option>あまりない</option><option>ない</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field full"><label>食事の内容（パン派、肉派、惣菜、冷凍食品など）</label><input type="text" name="mealContent"></div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>睡眠時間・質</label>
+          <select name="sleep">
+            <option value="">選択してください</option>
+            <option>4時間未満・浅い</option><option>4〜6時間</option><option>6〜8時間</option><option>8時間以上</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>水分摂取量（目安）</label>
+          <select name="water">
+            <option value="">選択してください</option>
+            <option>0.5L未満</option><option>0.5〜1L</option><option>1〜1.5L</option><option>1.5L以上</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">好きなこと・ものと本日のご要望</div>
+      <div class="row">
+        <div class="field full"><label>好きなこと・物（食べると元気になる物、ドライブ、旅行など）</label><textarea name="likes"></textarea></div>
+      </div>
+      <div class="row">
+        <div class="field full"><label>本日の体調・ご要望</label><textarea name="requestToday"></textarea></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">施術の希望</div>
+      <div class="row">
+        <div class="field full">
+          <label>施術の強さのご希望</label>
+          <div class="choice-group">
+            <label class="choice"><input type="radio" name="strength" value="弱め"><span>弱め</span></label>
+            <label class="choice"><input type="radio" name="strength" value="普通"><span>普通</span></label>
+            <label class="choice"><input type="radio" name="strength" value="強め"><span>強め</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field full">
+          <label>ストレス・疲労度</label>
+          <div class="choice-group">
+            <label class="choice"><input type="radio" name="fatigue" value="低い"><span>低い</span></label>
+            <label class="choice"><input type="radio" name="fatigue" value="普通"><span>普通</span></label>
+            <label class="choice"><input type="radio" name="fatigue" value="高い"><span>高い</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <p>※ご記入いただいた内容は施術以外の目的では使用いたしません。</p>
+      <p>※足つぼは医療行為ではありません。体調に不安がある場合は事前にお伝えください。</p>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="field full"><label>ご署名<span class="req">必須</span></label><input type="text" name="signature" required placeholder="お名前をご入力ください"></div>
+      </div>
+      <div class="error-msg" id="errorMsg">お名前とご署名をご入力ください。</div>
+      <button type="submit" class="submit-btn" id="submitBtn">送信する</button>
+    </div>
+
+  </form>
+
+  <div id="successScreen">
+    <div class="mark">🌿</div>
+    <h2>送信ありがとうございました</h2>
+    <p>ご記入内容を受け付けました。<br>施術前にスタッフが確認いたします。</p>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const famBody = document.getElementById('famBody');
+  let famRowCount = 0;
+
+  function addFamRow(relation, gender, age){
+    famRowCount++;
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td class="fam-row-num">' + famRowCount + '</td>' +
+      '<td><input type="text" data-fam="relation" value="' + (relation||'') + '" placeholder="例：父"></td>' +
+      '<td><select data-fam="gender"><option value="">-</option><option ' + (gender==='男'?'selected':'') + '>男</option><option ' + (gender==='女'?'selected':'') + '>女</option></select></td>' +
+      '<td><input type="number" min="0" max="120" data-fam="age" value="' + (age||'') + '" placeholder="歳"></td>';
+    famBody.appendChild(tr);
+  }
+  for(let i=0;i<2;i++) addFamRow();
+  document.getElementById('addFamRow').addEventListener('click', function(){ addFamRow(); });
+
+  const form = document.getElementById('mondaiForm');
+  const errorMsg = document.getElementById('errorMsg');
+  const submitBtn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    const name = form.name.value.trim();
+    const signature = form.signature.value.trim();
+    if(!name || !signature){
+      errorMsg.style.display = 'block';
+      return;
+    }
+    errorMsg.style.display = 'none';
+    submitBtn.disabled = true;
+    submitBtn.textContent = '送信中…';
+
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.symptoms = Array.from(form.querySelectorAll('input[name="symptom"]:checked')).map(el => el.value);
+
+    data.family = Array.from(famBody.querySelectorAll('tr')).map(function(tr){
+      return {
+        relation: tr.querySelector('[data-fam="relation"]').value.trim(),
+        gender: tr.querySelector('[data-fam="gender"]').value,
+        age: tr.querySelector('[data-fam="age"]').value.trim()
+      };
+    }).filter(function(r){ return r.relation || r.age; });
+
+    data.submittedAt = new Date().toISOString();
+
+    try{
+      const key = 'submissions:' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+      const result = await window.storage.set(key, JSON.stringify(data), true);
+      if(!result){ console.error('保存に失敗しました'); }
+    }catch(err){
+      console.error('Storage error:', String(err));
+    }
+
+    try{
+      const emailPayload = Object.assign({}, data, {
+        symptoms: data.symptoms.join('、'),
+        family: data.family.map(function(f){
+          return f.relation + '／' + f.gender + '／' + f.age + '歳';
+        }).join('、')
+      });
+
+      let hiddenFrame = document.getElementById('formspreeFrame');
+      if(!hiddenFrame){
+        hiddenFrame = document.createElement('iframe');
+        hiddenFrame.name = 'formspreeFrame';
+        hiddenFrame.id = 'formspreeFrame';
+        hiddenFrame.style.display = 'none';
+        document.body.appendChild(hiddenFrame);
+      }
+
+      const tempForm = document.createElement('form');
+      tempForm.action = 'https://formspree.io/f/xykrdygb';
+      tempForm.method = 'POST';
+      tempForm.target = 'formspreeFrame';
+      tempForm.style.display = 'none';
+
+      Object.keys(emailPayload).forEach(function(k){
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = k;
+        input.value = emailPayload[k];
+        tempForm.appendChild(input);
+      });
+
+      document.body.appendChild(tempForm);
+      tempForm.submit();
+      setTimeout(function(){ tempForm.remove(); }, 3000);
+    }catch(err){
+      console.error('Email send error:', String(err));
+    }
+
+    form.style.display = 'none';
+    document.getElementById('successScreen').style.display = 'block';
+  });
+})();
+</script>
+</body>
+</html>
